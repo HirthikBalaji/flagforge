@@ -1,0 +1,129 @@
+{
+  "name": "flaglens",
+  "displayName": "FlagLens — Self-Hosted Flagsmith Studio",
+  "description": "Inline feature flag status, live experiment probabilities, missing-flag quick fixes, and human-approved AI rollouts for self-hosted Flagsmith.",
+  "version": "0.1.0",
+  "publisher": "flagforge",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other",
+    "Debuggers",
+    "Visualization"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "flaglens",
+          "title": "FlagLens",
+          "icon": "$(beaker)"
+        }
+      ]
+    },
+    "views": {
+      "flaglens": [
+        {
+          "id": "flaglens.flagsView",
+          "name": "Flags & Experiments"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "flaglens.refresh",
+        "title": "FlagLens: Refresh Flags & Experiments",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "flaglens.switchEnvironment",
+        "title": "FlagLens: Switch Environment",
+        "icon": "$(layers)"
+      },
+      {
+        "command": "flaglens.toggleFlag",
+        "title": "FlagLens: Toggle Flag",
+        "icon": "$(symbol-boolean)"
+      },
+      {
+        "command": "flaglens.createMissingFlag",
+        "title": "FlagLens: Create Flag in Self-Hosted Flagsmith"
+      },
+      {
+        "command": "flaglens.runAgent",
+        "title": "FlagLens: AI Rollout Agent (Human Approval)",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "flaglens.openUi",
+        "title": "FlagLens: Open Self-Hosted Flagsmith UI",
+        "icon": "$(link-external)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "flaglens.refresh",
+          "when": "view == flaglens.flagsView",
+          "group": "navigation"
+        },
+        {
+          "command": "flaglens.switchEnvironment",
+          "when": "view == flaglens.flagsView",
+          "group": "navigation"
+        },
+        {
+          "command": "flaglens.runAgent",
+          "when": "view == flaglens.flagsView",
+          "group": "navigation"
+        },
+        {
+          "command": "flaglens.openUi",
+          "when": "view == flaglens.flagsView",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "flaglens.toggleFlag",
+          "when": "view == flaglens.flagsView && viewItem == flagItem",
+          "group": "inline"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "FlagLens",
+      "properties": {
+        "flaglens.apiUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "description": "Self-hosted Flagsmith base URL"
+        },
+        "flaglens.apiToken": {
+          "type": "string",
+          "default": "",
+          "description": "Flagsmith API token (auto-loaded from .flagforge.json if blank)"
+        },
+        "flaglens.projectId": {
+          "type": "number",
+          "default": 0,
+          "description": "Flagsmith project ID (auto-loaded from .flagforge.json if 0)"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "typescript": "^5.4.0"
+  }
+}

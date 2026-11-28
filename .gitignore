@@ -1,0 +1,10 @@
+.flagforge.json
+.flagforge-last-plan.json
+node_modules/
+vscode-flaglens/out/
+vscode-flaglens/*.vsix
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example

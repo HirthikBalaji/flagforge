@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FlagForge — Self-Hosted Flagsmith Experimentation & AI Rollout Studio</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --card: #131b31;
+      --border: #253257;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent2: #10b981;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1b2448, var(--bg) 55%);
+      color: var(--text);
+      padding: 24px;
+    }
+    .container { max-width: 1180px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; }
+    .sub { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #1a2542; border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.85rem; color: var(--text);
+      text-decoration: none;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    }
+    .card h2 { margin: 0 0 8px; font-size: 1.15rem; }
+    .tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.05em;
+      padding: 3px 8px; border-radius: 6px; margin-bottom: 10px;
+      background: rgba(99, 102, 241, 0.2); color: #a5b4fc;
+    }
+    .tag.green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .tag.amber { background: rgba(245, 158, 11, 0.2); color: #fcd34d; }
+    label { display: block; font-size: 0.83rem; color: var(--muted); margin: 8px 0 4px; }
+    input {
+      width: 100%; padding: 9px 11px; border-radius: 8px;
+      border: 1px solid var(--border); background: #0d1426; color: var(--text);
+      font-size: 0.92rem;
+    }
+    button {
+      margin-top: 12px; padding: 10px 16px; border-radius: 9px; border: 0;
+      font-weight: 600; cursor: pointer; font-size: 0.92rem;
+      background: var(--accent); color: #fff;
+    }
+    button.secondary { background: #1f2b4d; border: 1px solid var(--border); }
+    button.success { background: var(--accent2); color: #052e16; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .metric-box {
+      background: #0d1426; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; margin-top: 10px;
+    }
+    pre {
+      background: #090e1b; border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; overflow: auto;
+      font-size: 0.8rem; color: #cbd5e1; max-height: 240px;
+    }
+    .banner {
+      background: linear-gradient(90deg, rgba(99,102,241,0.22), rgba(16,185,129,0.2));
+      border: 1px solid var(--accent); padding: 10px 14px; border-radius: 10px;
+      margin-bottom: 14px; font-size: 0.88rem;
+    }
+    .hint {
+      font-size: 0.84rem; color: #a5f3fc; background: rgba(6, 182, 212, 0.12);
+      border: 1px solid rgba(6, 182, 212, 0.35); border-radius: 8px; padding: 8px 10px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>FlagForge — Self-Hosted Flagsmith Studio</h1>
+        <div class="sub">Track 3 (Self-Hosted DevTool) + Track 1 (Live A/B Experiment) + Track 2 (Human-Approved AI Agent)</div>
+      </div>
+      <div class="row">
+        <a class="pill" id="flagsmithLink" href="http://127.0.0.1:8000" target="_blank">Open Flagsmith UI</a>
+        <span class="pill" id="envBadge">Env: Development</span>
+      </div>
+    </header>
+
+    <div id="expressBanner" class="banner" style="display:none;"></div>
+
+    <div class="grid">
+      <section class="card">
+        <span class="tag">Track 1 · Live App Under Test</span>
+        <h2>Onboarding A/B Experiment</h2>
+        <div class="sub">
+          Hypothesis: <code>two_step_instant</code> beats <code>six_step_wizard</code> on <code>onboarding_completed</code>.
+        </div>
+        <div class="row" style="margin-top: 10px;">
+          <input id="userIdInput" value="demo_user_101" style="flex:1;" />
+          <button class="secondary" style="margin-top:0;" onclick="loadVisitor()">Evaluate Identity</button>
+          <button class="secondary" style="margin-top:0;" onclick="randomizeVisitor()">New Random User</button>
+        </div>
+        <div class="metric-box" id="variantStatus">Loading Flagsmith evaluation...</div>
+        <form id="onboardingForm" onsubmit="submitOnboarding(event)"></form>
+        <div id="copilotHint" class="hint" style="display:none;">
+          AI Copilot Hint (<code>ai_copilot_hints</code> ON): Short 2-step flows reduce drop-off by ~2x.
+        </div>
+        <div id="convertResult" class="sub" style="margin-top:10px;"></div>
+      </section>
+
+      <section class="card">
+        <span class="tag green">Track 1 + 3 · Postgres Experimentation</span>
+        <h2>Traffic Simulator &amp; Flagsmith Results</h2>
+        <div class="sub">
+          Sends real SDK evaluations + <code>$exposure</code> + <code>onboarding_completed</code> events to self-hosted Flagsmith.
+        </div>
+        <div class="row">
+          <button id="simBtn" onclick="runSimulation()">Simulate 120 Users</button>
+          <button class="secondary" onclick="refreshStatus(true)">Refresh Results</button>
+        </div>
+        <div class="metric-box" id="experimentSummary">Click "Simulate 120 Users" to generate live Bayesian results.</div>
+        <pre id="resultsJson">Waiting for results...</pre>
+      </section>
+
+      <section class="card">
+        <span class="tag amber">Track 2 · Human-in-the-Loop AI Agent</span>
+        <h2>AI Flag &amp; Rollout Advisor</h2>
+        <div class="sub">
+          Inspects codebase flag drift + live Flagsmith experiment results, proposes mutations, and waits for your explicit approval.
+        </div>
+        <div class="row">
+          <button onclick="proposeWithAgent()">1. Analyze &amp; Propose Plan</button>
+          <button id="approveBtn" class="success" disabled onclick="approveAgentPlan()">2. Approve &amp; Roll Out</button>
+        </div>
+        <div class="metric-box" id="agentSummary">Run step 1 to generate an AI rollout proposal.</div>
+        <pre id="agentJson">{}</pre>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let currentEval = null;
+    let latestProposal = null;
+
+    function randomizeVisitor() {
+      document.getElementById("userIdInput").value = "user_" + Math.floor(Math.random() * 100000);
+      loadVisitor();
+    }
+
+    async function loadVisitor() {
+      const id = document.getElementById("userIdInput").value.trim() || "demo_user_101";
+      const res = await fetch("/api/evaluate?identifier=" + encodeURIComponent(id));
+      currentEval = await res.json();
+
+      document.getElementById("variantStatus").innerHTML =
+        `Identity: <b>${currentEval.identifier}</b> | Assigned Variant: <code>${currentEval.onboardingVariant}</code>`;
+
+      document.getElementById("copilotHint").style.display = currentEval.showCopilotHints ? "block" : "none";
+      const banner = document.getElementById("expressBanner");
+      if (currentEval.showExpressBanner) {
+        banner.style.display = "block";
+        banner.textContent = "Express Checkout Banner (checkout_express_banner ON)";
+      } else {
+        banner.style.display = "none";
+      }
+
+      const form = document.getElementById("onboardingForm");
+      if (currentEval.onboardingVariant === "two_step_instant") {
+        form.innerHTML = `
+          <label>Work Email</label><input required placeholder="alex@company.com" />
+          <label>Workspace Name</label><input required placeholder="Acme Engineering" />
+          <button class="success" type="submit">Launch Instant Workspace (2-Step)</button>
+        `;
+      } else {
+        form.innerHTML = `
+          <label>Full Name</label><input required placeholder="Alex Rivera" />
+          <label>Work Email</label><input required placeholder="alex@company.com" />
+          <label>Company Name</label><input required placeholder="Acme Inc" />
+          <label>Team Size</label><input required placeholder="10-50" />
+          <label>Primary Role</label><input required placeholder="Platform Engineer" />
+          <label>Billing Region</label><input required placeholder="US-East" />
+          <button type="submit">Complete 6-Step Setup Wizard</button>
+        `;
+      }
+    }
+
+    async function submitOnboarding(e) {
+      e.preventDefault();
+      if (!currentEval) return;
+      const res = await fetch("/api/convert", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          identifier: currentEval.identifier,
+          variant: currentEval.onboardingVariant
+        })
+      });
+      const data = await res.json();
+      document.getElementById("convertResult").textContent =
+        data.ok ? `Sent 'onboarding_completed' event for ${data.identifier} (${currentEval.onboardingVariant})` : data.error;
+    }
+
+    function renderExperimentState(data) {
+      if (data.flagsmithUiUrl) {
+        document.getElementById("flagsmithLink").href = data.flagsmithUiUrl;
+      }
+      const exp = data.experiment;
+      const summaryEl = document.getElementById("experimentSummary");
+      if (!exp) {
+        summaryEl.textContent = "No experiment found.";
+        return;
+      }
+      const metrics = data.results?.payload?.metrics || [];
+      const metric = metrics[0] || null;
+      const variantsObj = metric?.variants || {};
+      const inferenceObj = metric?.inference || {};
+      const entries = Object.entries(variantsObj);
+      let html = `<b>${exp.name}</b> — Status: <code>${exp.status}</code>`;
+      if (entries.length > 0) {
+        html += "<ul>" + entries.map(([key, stats]) => {
+          const conv = Number(stats.sum ?? 0);
+          const total = Number(stats.n ?? 0);
+          const rate = total > 0 ? ((conv / total) * 100).toFixed(1) : "0.0";
+          const inf = inferenceObj[key];
+          const win = inf && inf.chance_to_win != null
+            ? ` | Lift: <b>+${(inf.lift * 100).toFixed(1)}%</b> | Chance to win: <b>${(inf.chance_to_win * 100).toFixed(1)}%</b>`
+            : "";
+          return `<li><code>${key}</code>: ${conv}/${total} (${rate}%)${win}</li>`;
+        }).join("") + "</ul>";
+      } else {
+        html += "<div class='sub'>Results computing in background task processor... click Refresh Results in 2s.</div>";
+      }
+      summaryEl.innerHTML = html;
+      document.getElementById("resultsJson").textContent = JSON.stringify({
+        localBatchTally: data.localBatchTally || null,
+        exposures: data.exposures?.payload || null,
+        results: data.results?.payload || null
+      }, null, 2);
+    }
+
+    async function runSimulation() {
+      const btn = document.getElementById("simBtn");
+      btn.disabled = true;
+      btn.textContent = "Simulating 120 Users...";
+      try {
+        const res = await fetch("/api/simulate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ count: 120 })
+        });
+        const data = await res.json();
+        renderExperimentState(data);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Simulate 120 Users";
+      }
+    }
+
+    async function refreshStatus(forceRefresh = false) {
+      const res = await fetch("/api/status" + (forceRefresh ? "?refresh=1" : ""));
+      const data = await res.json();
+      renderExperimentState(data);
+    }
+
+    async function proposeWithAgent() {
+      document.getElementById("agentSummary").textContent = "Running FlagForge AI Agent...";
+      const res = await fetch("/api/agent/propose");
+      latestProposal = await res.json();
+      document.getElementById("agentSummary").innerHTML =
+        `<b>Source:</b> <code>${latestProposal.llmBackend}</code><br/><b>Proposal:</b> ${latestProposal.summary}`;
+      document.getElementById("agentJson").textContent = JSON.stringify(latestProposal, null, 2);
+      document.getElementById("approveBtn").disabled = !(latestProposal.actions && latestProposal.actions.length > 0);
+    }
+
+    async function approveAgentPlan() {
+      const btn = document.getElementById("approveBtn");
+      btn.disabled = true;
+      const res = await fetch("/api/agent/apply", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ humanApproved: true })
+      });
+      const out = await res.json();
+      document.getElementById("agentSummary").innerHTML = `<b>Applied after human approval:</b> ${out.message || JSON.stringify(out)}`;
+      await refreshStatus();
+    }
+
+    loadVisitor();
+    refreshStatus();
+  </script>
+</body>
+</html>

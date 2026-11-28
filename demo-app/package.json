@@ -1,0 +1,14 @@
+{
+  "name": "flagforge-demo-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FlagForge SaaS Onboarding Experimentation Demo App & Self-Hosted Traffic Simulator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "simulate": "node -e \"fetch('http://127.0.0.1:3000/api/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({count:120})}).then(r=>r.json()).then(d=>console.log(JSON.stringify(d,null,2)))\""
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
